@@ -1,91 +1,148 @@
 # Bayesian Feed-Forward Neural Network for Hurricane Intensity Prediction
 
 ## Overview
-This project develops a Bayesian feed-forward neural network (FFNN) to predict hurricane intensity using historical storm and environmental data. Models are trained on data from 2014–2016 and evaluated on out-of-sample forecasts from 2017. Performance is compared against established operational forecasts from the National Hurricane Center (NHC) and the Hurricane Weather Research and Forecasting model (HWRF).
 
-The project focuses on both predictive accuracy and interpretability, examining how forecast performance changes across lead times and identifying the most influential covariates.
+This project implements a machine learning approach using a Bayesian feed-forward neural network (FFNN) to predict hurricane intensity (VMAX). Models are trained on 2014–2016 data and evaluated on out-of-sample forecasts from 2017. Performance is compared against National Hurricane Center (NHC) and HWRF forecasts.
+
+The workflow is fully reproducible, from data loading through model training, evaluation, and visualization.
 
 ---
 
 ## Objective
-The goal is to evaluate whether a neural network model can improve hurricane intensity forecasts relative to standard forecasting systems, and to understand which predictors drive model performance at different forecast horizons.
+
+Evaluate whether a Bayesian neural network improves hurricane intensity forecasts relative to operational baselines and analyze how predictor importance changes across forecast lead times.
 
 ---
 
 ## Data
-The dataset contains historical hurricane observations and forecast variables, including:
 
-- **Response variable**:  
-  - `VMAX` (maximum sustained wind speed, knots)
+The dataset is stored in:
 
-- **Predictors**:  
-  - Environmental variables (e.g., sea surface temperature)  
-  - Operational forecast inputs (e.g., HWRF predictions)  
-  - Storm characteristics (e.g., initial intensity)
+`data/hurricane_intensity_ml_dataset.csv`
 
-- **Other variables**:  
-  - `lead_time` (forecast horizon in hours)  
-  - `basin` (Atlantic indicator)  
-  - `StormID`, `Date`
+Key variables:
 
-Preprocessing steps:
-- Removed incomplete observations
-- Standardized predictor matrix
-- Split data by year:
-  - Training: 2014–2016  
-  - Testing: 2017
+* **Response**
+
+  * `VMAX` — maximum sustained wind speed (knots)
+
+* **Predictors**
+
+  * Environmental variables (e.g., SST)
+  * Forecast inputs (e.g., HWRF)
+  * Storm characteristics (e.g., initial intensity)
+
+* **Other**
+
+  * `lead_time` — forecast horizon (hours)
+  * `StormID`, `Date`, `basin`
+
+Preprocessing (see `R/preprocess_data.R`):
+
+* Removed missing observations
+* Standardized predictors
+* Train/test split:
+
+  * Train: 2014–2016
+  * Test: 2017
 
 ---
 
 ## Methods
 
 ### Model
-A Bayesian feed-forward neural network was implemented using a single hidden layer. The model estimates posterior distributions of parameters using a combination of:
 
-- Gibbs sampling (for regression coefficients and variance terms)
-- Hamiltonian Monte Carlo (for network weights)
+A Bayesian feed-forward neural network (single hidden layer) is implemented in:
 
-Separate models are trained for each forecast lead time.
+`FFNN_HS.R`
+
+Inference uses:
+
+* Gibbs sampling (intercept, coefficients, variances)
+* Hamiltonian Monte Carlo (network weights)
+
+Models are trained separately for each lead time.
+
+---
 
 ### Model Configurations
-Two architectures were evaluated:
-- FFNN with 10 hidden neurons
-- FFNN with 20 hidden neurons
+
+Implemented in `R/train_model.R`:
+
+* FFNN (10 hidden units)
+* FFNN (20 hidden units)
+
+---
 
 ### Evaluation
-Model performance was assessed using:
 
-- **Mean Absolute Error (MAE)** on test data (2017)
-- Comparison against:
-  - NHC forecasts
-  - HWRF forecasts
+Performed in `R/evaluate_models.R` using:
+
+* Mean Absolute Error (MAE)
+* Benchmarks:
+
+  * NHC
+  * HWRF
+
+---
 
 ### Variable Importance
-Variable importance was summarized using posterior weight magnitudes across lead times to assess how predictor influence changes over forecast horizons.
+
+Computed from posterior weight magnitudes and visualized across lead times.
 
 ---
 
 ## Results
 
 ### Forecast Accuracy
-Model performance was evaluated across lead times and compared to NHC and HWRF benchmarks.
 
-Key observations:
-- Forecast error generally increases with lead time
-- Neural network models are competitive with operational forecasts
-- Differences between 10- and 20-neuron models highlight tradeoffs between model complexity and generalization
+![MAE by Lead Time](results/mae_by_lead_time.png)
 
-(See `figures/mae_by_lead_time.png`)
+* Forecast error increases with lead time
+* FFNN models are competitive with NHC and HWRF
+* Model size (10 vs 20 neurons) affects generalization
+
+---
 
 ### Variable Importance
-The importance of predictors varies across lead times. Key drivers include:
 
-- HWRF forecast input
-- Sea surface temperature (SST)
-- Initial storm intensity (VMAX at time 0)
+![Variable Importance by Lead Time](results/variable_importance_by_lead_time.png)
 
-(See `figures/variable_importance_by_lead_time.png`)
+Key predictors:
+
+* HWRF forecast input
+* Sea surface temperature (SST)
+* Initial storm intensity (VMAX at time 0)
 
 ---
 
 ## Repository Structure
+
+```
+hurricane-intensity-bayesian-ffnn/
+├── README.md
+├── FFNN_HS.R
+├── data/
+│   └── hurricane_intensity_ml_dataset.csv
+├── R/
+│   ├── load_data.R
+│   ├── preprocess_data.R
+│   ├── train_model.R
+│   ├── evaluate_models.R
+│   ├── plot_results.R
+│   └── run_all.R
+├── results/
+│   ├── mae_by_lead_time.png
+│   ├── variable_importance_by_lead_time.png
+│   └── mae_summary.csv
+```
+
+---
+
+## How to Run
+
+From the project root:
+
+```r
+source("R/run_all.R")
+```
