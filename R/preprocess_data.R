@@ -3,7 +3,7 @@
 
 library(lubridate)
 
-data_path <- "hurricane_intensity_ml_dataset.csv"
+data_path <- "data/hurricane_intensity_ml_dataset.csv"
 dat <- read.csv(data_path, stringsAsFactors = FALSE)
 
 complete <- rowSums(is.na(dat)) == 0

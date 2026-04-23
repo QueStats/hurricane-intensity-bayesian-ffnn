@@ -1,7 +1,7 @@
 # load_data.R
 # Load hurricane intensity dataset from local folder
 
-data_path <- "hurricane_intensity_ml_dataset.csv"
+data_path <- "data/hurricane_intensity_ml_dataset.csv"
 dat_raw <- read.csv(data_path, stringsAsFactors = FALSE)
 
 cat("Rows:", nrow(dat_raw), "\n")

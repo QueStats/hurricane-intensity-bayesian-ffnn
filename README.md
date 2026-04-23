@@ -98,11 +98,48 @@ Computed from posterior weight magnitudes and visualized across lead times.
 
 ![MAE by Lead Time](results/mae_by_lead_time.png)
 
-* Forecast error increases with lead time
-* FFNN models are competitive with NHC and HWRF
-* Model size (10 vs 20 neurons) affects generalization
+* Forecast error increases with lead time across all models  
+* FFNN is competitive with NHC at short lead times (≤ 6 hours)  
+* FFNN (10 neurons) is more stable than FFNN (20), suggesting overfitting in the larger model  
 
 ---
+
+### Quantitative Results
+
+Out-of-sample Mean Absolute Error (MAE, knots) by lead time:
+
+- **3-hour forecast**
+  - NHC: 3.20  
+  - HWRF: 5.63  
+  - FFNN (10): 3.79  
+  - FFNN (20): 3.99  
+
+- **12-hour forecast**
+  - NHC: 5.96  
+  - HWRF: 7.78  
+  - FFNN (10): 7.16  
+  - FFNN (20): 6.88  
+
+- **24-hour forecast**
+  - NHC: 8.90  
+  - HWRF: 9.21  
+  - FFNN (10): 8.89  
+  - FFNN (20): 10.48  
+
+- **48-hour forecast**
+  - NHC: 11.80  
+  - HWRF: 10.79  
+  - FFNN (10): 11.45  
+  - FFNN (20): 13.63  
+
+---
+
+### Interpretation
+
+- FFNN achieves near-NHC accuracy at short lead times  
+- Performance degrades more rapidly with lead time compared to HWRF  
+- The larger network (20 neurons) does not consistently improve accuracy, indicating limited benefit from increased complexity  
+- At longer horizons (≥ 30 hours), operational models outperform the neural network
 
 ### Variable Importance
 
